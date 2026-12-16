@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#202c33">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Papo</title>
+<style>
+:root{--g:#00a884;--bg:#0b141a;--side:#111b21;--bar:#202c33;--in:#202c33;--out:#005c4b;--line:#222d34;--mut:#8696a0;--txt:#e9edef}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;background:#0c1317;color:var(--txt);height:100dvh}
+button{border:0;border-radius:24px;padding:10px 16px;background:var(--g);color:#111b21;font-weight:600;cursor:pointer}
+.ic{background:transparent;color:var(--mut);width:40px;height:40px;padding:0;font-size:20px;border-radius:50%;flex-shrink:0}
+.ic:hover{background:#ffffff14}
+.rec{background:#e94a5c!important;color:#fff!important;animation:p 1s infinite}@keyframes p{50%{opacity:.6}}
+#login{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--side)}
+#login h1{color:var(--g);font-weight:400;font-size:34px}
+#app{display:none;height:100%;max-width:1600px;margin:auto;grid-template-columns:30% 1fr}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-width:280px}
+.top{height:60px;padding:0 16px;background:var(--bar);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.top b{flex:1;font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top img{width:40px;height:40px;border-radius:50%}
+#users{overflow-y:auto;flex:1}
+.u{display:flex;align-items:center;gap:14px;padding:0 16px;height:72px;cursor:pointer;position:relative}
+.u::after{content:"";position:absolute;left:78px;right:0;bottom:0;border-bottom:1px solid var(--line)}
+.u:hover{background:var(--bar)}.u.on{background:#2a3942}
+.u img{width:49px;height:49px;border-radius:50%}
+.u span{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--g);color:#111b21;font-style:normal;font-weight:700;border-radius:12px;min-width:20px;padding:2px 6px;font-size:12px;text-align:center}
+main{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+#msgs{flex:1;overflow-y:auto;padding:20px 7%;display:flex;flex-direction:column;gap:3px;
+  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='%23ffffff' fill-opacity='.025'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Cpath d='M50 20l6 10H44z'/%3E%3Crect x='20' y='50' width='8' height='8' rx='2'/%3E%3Ccircle cx='62' cy='62' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+.m{position:relative;align-self:flex-start;max-width:65%;padding:6px 9px 8px;border-radius:0 8px 8px 8px;background:var(--in);
+  font-size:14.2px;line-height:19px;overflow-wrap:anywhere;box-shadow:0 1px .5px #0b141a80;margin-top:6px}
+.m::before{content:"";position:absolute;top:0;left:-8px;width:0;height:0;border-top:10px solid var(--in);border-left:8px solid transparent}
+.m.me{align-self:flex-end;background:var(--out);border-radius:8px 0 8px 8px}
+.m.me::before{left:auto;right:-8px;border-top-color:var(--out);border-left:0;border-right:8px solid transparent}
+.m img{max-width:330px;width:100%;border-radius:6px;display:block;margin-bottom:4px}
+.m audio{width:260px;max-width:100%;height:40px}
+.m small{float:right;font-size:11px;color:#ffffff99;margin:8px 0 -5px 10px}
+.m.me small::after{content:" ✓✓";color:#53bdeb}
+form{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--bar);min-height:62px}
+input[type=text]{flex:1;min-width:0;padding:11px 14px;border-radius:8px;border:0;background:#2a3942;color:var(--txt);outline:0;font-size:15px}
+input[type=text]::placeholder{color:var(--mut)}
+form>button:last-child{width:44px;height:44px;padding:0;border-radius:50%;font-size:18px;flex-shrink:0}
+#empty{margin:auto;color:var(--mut);text-align:center;font-size:14px;line-height:1.6}
+#empty::before{content:"💬";display:block;font-size:64px;opacity:.3;margin-bottom:10px}
+#back,#bInstall{display:none}
+#call{position:fixed;inset:0;background:#0b141a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9}
+#call.on{display:flex}
+#callTxt{font-size:20px}
+#rv{width:min(94vw,720px);border-radius:12px;background:#000}
+#lv{position:absolute;top:16px;right:16px;width:130px;border-radius:10px;box-shadow:0 2px 10px #0008}
+#call .btns{display:flex;gap:30px}
+#call .btns button{width:60px;height:60px;border-radius:50%;padding:0;font-size:24px;color:#fff}
+.ok{background:#00a884}.end{background:#ea0038}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#374045}
+@media(max-width:760px){
+  #app{grid-template-columns:1fr}aside{min-width:0}
+  #app.chat aside{display:none}#app:not(.chat) main{display:none}
+  #back{display:block}#msgs{padding:12px 4%}.m{max-width:85%}
+  aside .top b{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div id="login"><h1>💬 Papo</h1><button id="bLogin">Entrar com Google</button></div>
+
+<div id="app">
+  <aside>
+    <div class="top"><img id="meImg"><b id="meName"></b>
+      <button class="ic" id="bInstall" title="Instalar">⬇</button>
+      <button class="ic" id="bOut" title="Sair">⎋</button></div>
+    <div id="users"></div>
+  </aside>
+  <main>
+    <div class="top" id="head" style="visibility:hidden">
+      <button class="ic" id="back">←</button><img id="peerImg"><b id="peerName"></b>
+      <button class="ic" id="vCall" title="Vídeo">🎥</button><button class="ic" id="aCall" title="Voz">📞</button>
+    </div>
+    <div id="msgs"><div id="empty">Papo para Web<br>Envie e receba mensagens com segurança.</div></div>
+    <form id="f" style="visibility:hidden">
+      <input type="file" id="file" accept="image/*" hidden>
+      <button type="button" class="ic" id="bFoto">📷</button>
+      <button type="button" class="ic" id="bRec">🎙</button>
+      <input type="text" id="txt" placeholder="Digite uma mensagem" autocomplete="off">
+      <button>➤</button>
+    </form>
+  </main>
+</div>
+
+<div id="call">
+  <video id="lv" autoplay muted playsinline></video>
+  <video id="rv" autoplay playsinline></video>
+  <div id="callTxt"></div>
+  <div class="btns"><button class="ok" id="bAns" hidden>📞</button><button class="end" id="bEnd">✕</button></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, addDoc, updateDoc, collection, collectionGroup, query, where, orderBy, onSnapshot, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBoBiZJEUoiGQx3IheXAJS6vgk5kg4dW1A",
+  authDomain: "chat--uwu.firebaseapp.com",
+  projectId: "chat--uwu",
+  storageBucket: "chat--uwu.firebasestorage.app",
+  messagingSenderId: "874408906386",
+  appId: "1:874408906386:web:64bf67001fb6ed2895204b"
+};
+
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let me, peer, chatId, unsubMsgs, rec, pc, stream, callRef, unsubs = [];
+let swReg, unread = 0, usersCache = {}, perChat = {};
+const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
+
+// ---------- PWA ----------
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => swReg = r);
+let installEvt;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('bInstall').style.display = 'block'; });
+$('bInstall').onclick = () => { installEvt?.prompt(); $('bInstall').style.display = 'none'; };
+
+// ---------- NOTIFICAÇÕES ----------
+const beep = () => {
+  const a = new AudioContext(), o = a.createOscillator(), g = a.createGain();
+  o.frequency.value = 880; g.gain.setValueAtTime(.2, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .4);
+  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .4);
+};
+const setTitle = () => document.title = unread ? `(${unread}) Papo` : 'Papo';
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { unread = 0; setTitle(); } });
+function notify(title, body, data = {}) {
+  try { beep(); } catch {}
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opt = { body, icon: data.icon || 'icon.svg', tag: data.tag, data, vibrate: [200,100,200], renotify: true };
+  swReg ? swReg.showNotification(title, opt) : new Notification(title, opt);
+}
+navigator.serviceWorker?.addEventListener('message', e => { const u = usersCache[e.data?.uid]; if (u) openChat(u); });
+
+// ---------- LOGIN ----------
+$('bLogin').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.code));
+$('bOut').onclick = () => signOut(auth).then(() => location.reload());
+
+onAuthStateChanged(auth, async u => {
+  me = u;
+  $('login').style.display = u ? 'none' : 'flex';
+  $('app').style.display = u ? 'grid' : 'none';
+  if (!u) return;
+  $('meImg').src = u.photoURL; $('meName').textContent = u.displayName;
+  await setDoc(doc(db, 'users', u.uid), { name: u.displayName, photo: u.photoURL, uid: u.uid });
+  onSnapshot(collection(db, 'users'), s => { s.forEach(d => usersCache[d.id] = d.data()); drawUsers(); });
+  if ('Notification' in window && Notification.permission === 'default')
+    document.body.addEventListener('click', () => Notification.requestPermission(), { once: true });
+  listenIncoming(); listenMessages();
+});
+
+function drawUsers() {
+  $('users').innerHTML = '';
+  Object.values(usersCache).forEach(x => {
+    if (x.uid === me.uid) return;
+    const el = document.createElement('div'); el.className = 'u' + (peer?.uid === x.uid ? ' on' : '');
+    el.innerHTML = `<img src="${x.photo}"><span></span>${perChat[x.uid] ? `<i class="badge">${perChat[x.uid]}</i>` : ''}`;
+    el.querySelector('span').textContent = x.name;
+    el.onclick = () => openChat(x); $('users').append(el);
+  });
+}
+
+// ---------- CHAT ----------
+function openChat(u) {
+  peer = u; chatId = [me.uid, u.uid].sort().join('_');
+  perChat[u.uid] = 0; drawUsers();
+  $('app').classList.add('chat');
+  $('head').style.visibility = $('f').style.visibility = 'visible';
+  $('peerImg').src = u.photo; $('peerName').textContent = u.name;
+  unsubMsgs?.();
+  const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('t'));
+  unsubMsgs = onSnapshot(q, s => { $('msgs').innerHTML = ''; s.forEach(d => render(d.data())); });
+}
+$('back').onclick = () => { $('app').classList.remove('chat'); peer = null; drawUsers(); };
+
+function render(d) {
+  const m = document.createElement('div'); m.className = 'm' + (d.from === me.uid ? ' me' : '');
+  if (d.type === 'text') m.append(d.v);
+  else if (d.type === 'img') { const i = new Image(); i.src = d.v; m.append(i); }
+  else { const a = document.createElement('audio'); a.controls = true; a.src = d.v; m.append(a); }
+  const s = document.createElement('small');
+  s.textContent = d.t?.toDate().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) || '🕓';
+  m.append(s); $('msgs').append(m); $('msgs').scrollTop = 1e9;
+}
+const send = (type, v) => addDoc(collection(db, 'chats', chatId, 'messages'),
+  { type, v, from: me.uid, to: peer.uid, fromName: me.displayName, t: serverTimestamp() });
+
+$('f').onsubmit = e => { e.preventDefault(); const v = $('txt').value.trim(); if (v) { send('text', v); $('txt').value = ''; } };
+
+$('bFoto').onclick = () => $('file').click();
+$('file').onchange = () => {
+  const f = $('file').files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    send('img', c.toDataURL('image/jpeg', .7));
+  };
+  img.src = URL.createObjectURL(f); $('file').value = '';
+};
+
+$('bRec').onclick = async () => {
+  if (rec?.state === 'recording') return rec.stop();
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true }), chunks = [];
+    rec = new MediaRecorder(st, { audioBitsPerSecond: 24000 });
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      st.getTracks().forEach(t => t.stop()); $('bRec').classList.remove('rec');
+      const r = new FileReader(); r.onload = () => send('audio', r.result);
+      r.readAsDataURL(new Blob(chunks, { type: rec.mimeType }));
+    };
+    rec.start(); $('bRec').classList.add('rec');
+    setTimeout(() => rec.state === 'recording' && rec.stop(), 60000);
+  } catch { alert('Permita o microfone.'); }
+};
+
+function listenMessages() {
+  const q = query(collectionGroup(db, 'messages'), where('to', '==', me.uid), where('t', '>', Timestamp.now()));
+  onSnapshot(q, s => s.docChanges().forEach(c => {
+    if (c.type !== 'added') return;
+    const d = c.doc.data();
+    if (!document.hidden && peer?.uid === d.from) return;
+    unread++; setTitle();
+    if (peer?.uid !== d.from) { perChat[d.from] = (perChat[d.from] || 0) + 1; drawUsers(); }
+    const txt = d.type === 'text' ? d.v : d.type === 'img' ? '📷 Foto' : '🎤 Áudio';
+    notify(d.fromName || 'Nova mensagem', txt, { uid: d.from, tag: d.from, icon: usersCache[d.from]?.photo });
+  }), e => console.warn('Crie o índice pelo link:', e.message));
+}
+
+// ---------- LIGAÇÕES ----------
+async function media(video) {
+  stream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+  $('lv').srcObject = stream; $('lv').style.display = video ? 'block' : 'none';
+  pc = new RTCPeerConnection(ICE);
+  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+  pc.ontrack = e => { $('rv').srcObject = e.streams[0]; $('callTxt').textContent = 'Em chamada'; };
+}
+function showCall(txt, video, incoming) {
+  $('call').classList.add('on'); $('callTxt').textContent = txt;
+  $('rv').style.display = video ? 'block' : 'none'; $('bAns').hidden = !incoming;
+}
+const watchCands = col => unsubs.push(onSnapshot(col, s => s.docChanges().forEach(c => c.type === 'added' && pc?.addIceCandidate(c.doc.data()))));
+
+async function startCall(video) {
+  try { await media(video); } catch { return alert('Permita microfone/câmera.'); }
+  showCall('Chamando ' + peer.name + '...', video);
+  callRef = doc(collection(db, 'calls'));
+  pc.onicecandidate = e => e.candidate && addDoc(collection(callRef, 'offerC'), e.candidate.toJSON());
+  const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+  await setDoc(callRef, { from: me.uid, fromName: me.displayName, to: peer.uid, video, status: 'ringing', offer: { type: offer.type, sdp: offer.sdp } });
+  unsubs.push(onSnapshot(callRef, async s => {
+    const d = s.data();
+    if (d?.answer && !pc.currentRemoteDescription) { await pc.setRemoteDescription(d.answer); watchCands(collection(callRef, 'answerC')); }
+    if (d?.status === 'ended') cleanup();
+  }));
+}
+$('aCall').onclick = () => startCall(false);
+$('vCall').onclick = () => startCall(true);
+
+function listenIncoming() {
+  const q = query(collection(db, 'calls'), where('to', '==', me.uid), where('status', '==', 'ringing'));
+  onSnapshot(q, s => s.docChanges().forEach(c => {
+    if (c.type !== 'added' || callRef) return;
+    const d = c.doc.data(); callRef = c.doc.ref;
+    showCall((d.video ? '🎥 ' : '📞 ') + d.fromName + ' está ligando', d.video, true);
+    notify('Chamada recebida', `${d.fromName} está ligando ${d.video ? '(vídeo)' : '(voz)'}`, { uid: d.from, tag: 'call' });
+    $('bAns').onclick = () => answer(d);
+    unsubs.push(onSnapshot(callRef, x => x.data()?.status === 'ended' && cleanup()));
+  }));
+}
+async function answer(d) {
+  $('bAns').hidden = true;
+  try { await media(d.video); } catch { return alert('Permita microfone/câmera.'); }
+  pc.onicecandidate = e => e.candidate && addDoc(collection(callRef, 'answerC'), e.candidate.toJSON());
+  await pc.setRemoteDescription(d.offer);
+  watchCands(collection(callRef, 'offerC'));
+  const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+  await updateDoc(callRef, { answer: { type: ans.type, sdp: ans.sdp }, status: 'active' });
+}
+function cleanup() {
+  unsubs.forEach(u => u()); unsubs = [];
+  pc?.close(); pc = null; stream?.getTracks().forEach(t => t.stop()); stream = null;
+  callRef = null; $('call').classList.remove('on');
+}
+$('bEnd').onclick = async () => { if (callRef) await updateDoc(callRef, { status: 'ended' }).catch(() => {}); cleanup(); };
+</script>
+</body>
+</html>
